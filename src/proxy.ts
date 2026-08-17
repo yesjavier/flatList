@@ -9,13 +9,19 @@ const PUBLIC_PREFIXES = [
   // The browser fetches this with no session cookie. Redirect it to /login and
   // registration fails silently, taking every push notification with it.
   "/sw.js",
+  // Design review with sample data. No session, and no database to have one.
+  "/preview",
 ];
 
 export async function proxy(request: NextRequest) {
   // Nothing works without Supabase, and the silent version of this failure is
   // a login page that does nothing. Say so instead.
   if (!isConfigured()) {
-    if (request.nextUrl.pathname === "/setup") return NextResponse.next();
+    const path = request.nextUrl.pathname;
+    // /preview needs no backend, so an unconfigured app can still be reviewed.
+    if (path === "/setup" || path.startsWith("/preview")) {
+      return NextResponse.next();
+    }
     const url = request.nextUrl.clone();
     url.pathname = "/setup";
     url.search = "";

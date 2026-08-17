@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { isConfigured } from "@/lib/config";
 import { useFlat } from "@/components/FlatProvider";
 import { normalize } from "@/lib/normalize";
 import { parseEntry } from "@/lib/parse-entry";
@@ -41,6 +42,10 @@ export function ListScreen({
   /* ----- realtime ------------------------------------------------------- */
 
   useEffect(() => {
+    // No backend on /preview, and an unreachable host makes the realtime
+    // client retry forever in the background.
+    if (!isConfigured()) return;
+
     const channel = supabase
       .channel(`items:${flat.id}`)
       .on(

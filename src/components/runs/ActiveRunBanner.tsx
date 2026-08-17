@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { isConfigured } from "@/lib/config";
 import { useFlat } from "@/components/FlatProvider";
 import type { ShoppingRun } from "@/lib/types";
 import { cx } from "@/components/ui";
@@ -29,6 +30,8 @@ export function ActiveRunBanner({ initialRun }: { initialRun: ShoppingRun | null
   const [, tick] = useState(0);
 
   useEffect(() => {
+    if (!isConfigured()) return;
+
     const channel = supabase
       .channel(`runs:${flat.id}`)
       .on(
