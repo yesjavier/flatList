@@ -30,5 +30,6 @@
     ".next/dev/types/**/*.ts",
     "**/*.mts"
   ],
-  "exclude": ["node_modules"]
+  "//": "Tests run under `node --test --experimental-strip-types`, which requires the .ts extension on relative imports. That conflicts with the bundler resolution Next needs, so they are typechecked by their own tsconfig instead.",
+  "exclude": ["node_modules", "src/**/*.test.ts"]
 }

@@ -1,26 +1,225 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/* ---------------------------------------------------------------------------
+   FlatList
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+   The visual language comes from two objects: the azulejo tile (cobalt on
+   chalk-white grout) and the supermarket ticket (monospace, right-aligned
+   prices, dotted leaders). Tiles carry the interface; the ticket carries every
+   number. Citron appears in exactly one place — urgency — so that when you are
+   halfway home with one free hand, the thing you must not forget is the only
+   thing shouting.
+--------------------------------------------------------------------------- */
+
+:root {
+  --chalk: #eef0f6;
+  --surface: #ffffff;
+  --surface-sunk: #f7f8fb;
+  --ink: #0f121b;
+  --slate: #5a6178;
+  --hairline: #d9dde8;
+
+  --cobalt: #1b3fcc;
+  --cobalt-deep: #0b1a4a;
+  --cobalt-tint: #dce3fa;
+
+  --citron: #d4f53c;
+  --clay: #b8442c;
+  --moss: #17714f;
+
+  --shadow-tile: 0 1px 0 rgba(15, 18, 27, 0.04), 0 2px 8px rgba(15, 18, 27, 0.05);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --chalk: #0a0c12;
+    --surface: #141824;
+    --surface-sunk: #10131d;
+    --ink: #eceff7;
+    --slate: #99a1b9;
+    --hairline: #262c3d;
+
+    --cobalt: #6b88ff;
+    --cobalt-deep: #b9c7ff;
+    --cobalt-tint: #1b2440;
+
+    --citron: #d4f53c;
+    --clay: #ef8368;
+    --moss: #4fc796;
+
+    --shadow-tile: 0 1px 0 rgba(0, 0, 0, 0.3), 0 2px 10px rgba(0, 0, 0, 0.35);
   }
 }
 
+@theme inline {
+  --color-chalk: var(--chalk);
+  --color-surface: var(--surface);
+  --color-sunk: var(--surface-sunk);
+  --color-ink: var(--ink);
+  --color-slate: var(--slate);
+  --color-hairline: var(--hairline);
+  --color-cobalt: var(--cobalt);
+  --color-cobalt-deep: var(--cobalt-deep);
+  --color-cobalt-tint: var(--cobalt-tint);
+  --color-citron: var(--citron);
+  --color-clay: var(--clay);
+  --color-moss: var(--moss);
+
+  --font-display: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-instrument), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-dm-mono), ui-monospace, monospace;
+
+  --shadow-tile: var(--shadow-tile);
+}
+
+* {
+  min-width: 0;
+}
+
+html {
+  background: var(--chalk);
+  -webkit-text-size-adjust: 100%;
+}
+
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--chalk);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  /* Stops the pull-to-refresh fighting the list on iOS. */
+  overscroll-behavior-y: none;
+}
+
+/* Headings get the display face with a tight, slightly condensed setting. */
+.display {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 0.98;
+}
+
+/* ---------------------------------------------------------------------------
+   Ticket typography
+--------------------------------------------------------------------------- */
+
+/* Every quantity, price and balance in the app. Tabular figures so columns of
+   numbers line up the way they do on the paper receipt. */
+.tnum {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+  letter-spacing: -0.02em;
+}
+
+/* Small uppercase label, as printed above receipt columns. */
+.stamp {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  line-height: 1;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--slate);
+}
+
+/* The dotted run between a product name and its price. Put it between two
+   flex children and it fills whatever space is left. */
+.leader {
+  flex: 1 1 auto;
+  align-self: end;
+  margin: 0 0.5rem 0.28rem;
+  border-bottom: 1px dotted var(--hairline);
+  min-width: 1rem;
+}
+
+/* Paper with the punched edge of a torn till roll. The notches are painted in
+   the page colour rather than masked out, which keeps it to two gradients and
+   works everywhere. */
+.ticket {
+  position: relative;
+  background: var(--surface);
+  box-shadow: var(--shadow-tile);
+}
+
+.ticket::before,
+.ticket::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 9px;
+  pointer-events: none;
+  background-image: radial-gradient(
+    circle at 9px 50%,
+    var(--chalk) 4.5px,
+    transparent 5px
+  );
+  background-size: 18px 9px;
+  background-repeat: repeat-x;
+}
+
+.ticket::before {
+  top: 0;
+}
+.ticket::after {
+  bottom: 0;
+}
+
+/* ---------------------------------------------------------------------------
+   Priority
+--------------------------------------------------------------------------- */
+
+/* The left edge of a list row states how badly it is wanted. Weight rather
+   than hue does the work for three of the four levels, so the citron of
+   `urgent` never has to compete with another loud colour. */
+.pri-low    { box-shadow: inset 3px 0 0 var(--hairline); }
+.pri-normal { box-shadow: inset 3px 0 0 var(--slate); }
+.pri-high   { box-shadow: inset 5px 0 0 var(--cobalt); }
+.pri-urgent { box-shadow: inset 7px 0 0 var(--citron); }
+
+/* ---------------------------------------------------------------------------
+   Base interaction
+--------------------------------------------------------------------------- */
+
+:focus-visible {
+  outline: 2px solid var(--cobalt);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+
+button,
+[role="button"] {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Room for the home indicator on iOS when installed to the home screen. */
+.pb-safe {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}
+.pt-safe {
+  padding-top: max(0.75rem, env(safe-area-inset-top));
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.rise {
+  animation: rise 0.22s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
